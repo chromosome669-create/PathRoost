@@ -1,0 +1,32 @@
+name: Windows build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build, test, and package
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          pwsh -NoProfile -File build.ps1 -RunTests || exit /b 1
+          pwsh -NoProfile -File package.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PathRoost-windows-x64
+          if-no-files-found: error
+          path: |
+            dist/PathRoost.exe
+            dist/PathRoost-v*-windows-x64.zip
+            dist/PathRoost-v*-source.zip
+            dist/SHA256SUMS.txt
